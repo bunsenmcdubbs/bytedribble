@@ -9,7 +9,7 @@ type Piece struct {
 	Index     uint32
 	Size      uint32
 	BlockSize uint32
-	Hash      [sha1.Size]byte
+	Hash      Sha1Hash
 
 	blocks  [][]byte // blocks are views into payload
 	payload []byte

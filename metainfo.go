@@ -14,7 +14,11 @@ import (
 type Sha1Hash [sha1.Size]byte
 
 func (h Sha1Hash) MarshalJSON() ([]byte, error) {
-	return []byte("\"" + hex.EncodeToString(h[:]) + "\""), nil
+	return []byte("\"" + h.String() + "\""), nil
+}
+
+func (h Sha1Hash) String() string {
+	return hex.EncodeToString(h[:])
 }
 
 // Metainfo describes a torrent.
