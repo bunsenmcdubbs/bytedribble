@@ -138,7 +138,7 @@ func (c *TrackerClient) sendTrackerRequest(req *http.Request) (time.Duration, []
 		return 0, nil, fmt.Errorf("failed to parse tracker response: %w", err)
 	}
 
-	if failure, ok := resp["failure"]; ok {
+	if failure, ok := resp["failure reason"]; ok {
 		return 0, nil, fmt.Errorf("tracker returned error: %s", failure.(string))
 	}
 
