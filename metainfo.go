@@ -3,6 +3,7 @@ package bytedribble
 import (
 	"bufio"
 	"crypto/sha1"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"github.com/bunsenmcdubbs/bytedribble/bencoding"
@@ -10,20 +11,26 @@ import (
 	"net/url"
 )
 
+type Sha1Hash [sha1.Size]byte
+
+func (h Sha1Hash) MarshalJSON() ([]byte, error) {
+	return []byte("\"" + hex.EncodeToString(h[:]) + "\""), nil
+}
+
 // Metainfo describes a torrent.
 //
 // See: https://www.bittorrent.org/beps/bep_0003.html#metainfo-files
 type Metainfo struct {
-	TrackerURL     *url.URL          // announce
-	Name           string            // info.name
-	Hashes         [][sha1.Size]byte // info.pieces
-	PieceSizeBytes int               // info.pieces length
-	TotalSizeBytes int               // info.length
-	Files          []struct {        // info.files
+	TrackerURL     *url.URL   // announce
+	Name           string     // info.name
+	Hashes         []Sha1Hash // info.pieces
+	PieceSizeBytes int        // info.pieces length
+	TotalSizeBytes int        // info.length
+	Files          []struct { // info.files
 		SizeBytes int      // length
 		Path      []string // path
 	}
-	RawInfo map[string]any // original map of entire "info" field
+	RawInfo map[string]any `json:"-"` // original map of entire "info" field
 }
 
 // ParseMetainfo parses a bencoded metainfo file
@@ -110,7 +117,7 @@ func ParseMetainfo(raw io.Reader) (Metainfo, error) {
 	if len([]byte(hashes)) != numPieces*sha1.Size {
 		return Metainfo{}, fmt.Errorf("%w: expected %d bytes, got %d)", errors.New("piece hashes are invalid"), numPieces*sha1.Size, len([]byte(hashes)))
 	}
-	meta.Hashes = make([][sha1.Size]byte, numPieces, numPieces)
+	meta.Hashes = make([]Sha1Hash, numPieces)
 	for i := range meta.Hashes {
 		meta.Hashes[i] = *(*[sha1.Size]byte)([]byte(hashes)[i*sha1.Size : (i+1)*sha1.Size])
 	}
