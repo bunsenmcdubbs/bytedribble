@@ -8,7 +8,7 @@ the simple goal of downloading a file from a public tracker and participating in
 Afterwards, I'm interested in 
  - usability features like partial file persistence to allow resumes and avoid storing all data in memory
  - modern need-to-have features to be able to download most torrents in the wild
-   - support for [compact peer lists](https://www.bittorrent.org/beps/bep_0023.html) - simple encoding/parsing change
+   - ✅ support for [compact peer lists](https://www.bittorrent.org/beps/bep_0023.html) - simple encoding/parsing change
    - support for [UDP trackers](https://www.bittorrent.org/beps/bep_0015.html) in practice, many modern trackers are
 UDP-only, meaning that trackers exclusively supporting HTTP trackers are obsolete
  - peer-to-peer extensions like the [DHT](https://www.bittorrent.org/beps/bep_0005.html) and

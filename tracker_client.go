@@ -3,6 +3,7 @@ package bytedribble
 import (
 	"bufio"
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"github.com/bunsenmcdubbs/bytedribble/bencoding"
@@ -115,8 +116,7 @@ func (c *TrackerClient) createTrackerRequest(ctx context.Context, event Event) (
 	query.Set("uploaded", strconv.Itoa(c.metrics.Uploaded()))
 	query.Set("downloaded", strconv.Itoa(c.metrics.Downloaded()))
 	query.Set("left", strconv.Itoa(c.metrics.Left()))
-	// TODO implement support for parsing compact peer list https://www.bittorrent.org/beps/bep_0023.html
-	query.Set("compact", "0") // Disable compact peer list
+	query.Set("compact", "1")
 	if event != Empty {
 		query.Set("event", string(event))
 	}
@@ -161,32 +161,52 @@ func (c *TrackerClient) sendTrackerRequest(req *http.Request) (interval time.Dur
 		return 0, nil, errors.New("missing interval")
 	}
 
-	peerDicts, ok := resp["peers"].([]any)
-	if !ok {
-		return 0, nil, errors.New("missing peer list")
-	}
-	for _, pd := range peerDicts {
-		p := pd.(map[string]any)
-		pi := PeerInfo{}
-		if id, ok := p["peer id"].(string); !ok || len([]byte(id)) != peerIDLen {
-			return 0, nil, errors.New("missing valid peer id")
-		} else {
-			pi.PeerID = PeerIDFromString(id)
-		}
-		if ipString, ok := p["ip"].(string); !ok {
-			return 0, nil, errors.New("missing peer ip address")
-		} else {
-			pi.IP = net.ParseIP(ipString)
-		}
-		if port, ok := p["port"].(int); !ok {
-			return 0, nil, errors.New("missing peer port number")
-		} else {
-			pi.Port = port
-		}
-		peers = append(peers, pi)
-	}
-
+	peers, err = parsePeers(resp["peers"])
 	return time.Duration(intervalSeconds) * time.Second, peers, nil
+}
+
+// parsePeers accepts bencoding parsed output for tracker response's "peers" key which should
+// either be a string (with ip and port for each peer concatenated together) for compact responses
+// documented in BEP-23 or a list of dicts (with keys for peer id, ip, and port) for BEP-3
+// original peer format responses.
+func parsePeers(in any) ([]PeerInfo, error) {
+	if peerDicts, ok := in.([]any); ok {
+		var peers []PeerInfo
+		for _, pd := range peerDicts {
+			p := pd.(map[string]any)
+			pi := PeerInfo{}
+			if id, ok := p["peer id"].(string); !ok || len([]byte(id)) != peerIDLen {
+				return nil, errors.New("missing valid peer id")
+			} else {
+				pi.PeerID = PeerIDFromString(id)
+			}
+			if ipString, ok := p["ip"].(string); !ok {
+				return nil, errors.New("missing peer ip address")
+			} else {
+				pi.IP = net.ParseIP(ipString)
+			}
+			if port, ok := p["port"].(int); !ok {
+				return nil, errors.New("missing peer port number")
+			} else {
+				pi.Port = port
+			}
+			peers = append(peers, pi)
+		}
+		return peers, nil
+	} else if peerString, ok := in.(string); ok {
+		var peers []PeerInfo
+		if len(peerString)%6 != 0 {
+			return nil, errors.New("invalid compact peer list")
+		}
+		for i := 0; i < len(peerString); i += 6 {
+			peers = append(peers, PeerInfo{
+				IP:   net.IPv4(peerString[i], peerString[i+1], peerString[i+2], peerString[i+3]),
+				Port: int(binary.BigEndian.Uint16([]byte(peerString[i+4 : i+6]))),
+			})
+		}
+		return peers, nil
+	}
+	return nil, errors.New("unrecognized peer list format")
 }
 
 func (c *TrackerClient) RequestNewPeers(ctx context.Context) ([]PeerInfo, error) {
