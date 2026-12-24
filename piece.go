@@ -37,7 +37,7 @@ func (p *Piece) block(idx int) Block {
 
 func (p *Piece) MissingBlocks() []Block {
 	if p.blocks == nil {
-		p.blocks = make([][]byte, p.NumBlocks(), p.NumBlocks())
+		p.blocks = make([][]byte, p.NumBlocks())
 	}
 	var missing []Block
 	for idx, block := range p.blocks {

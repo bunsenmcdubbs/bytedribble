@@ -163,6 +163,8 @@ func (d *Downloader) Start(ctx context.Context) {
 	// Lock forever! We are done now.
 	pieceMu.Lock()
 
+	// TODO support multi-file torrents
+	// TODO default to torrent file name, not time-prefixed
 	f, err := os.Create(time.Now().Format(time.RFC3339) + d.target.Name)
 	if err != nil {
 		log.Println("Unable to create file", d.target.Name, err)

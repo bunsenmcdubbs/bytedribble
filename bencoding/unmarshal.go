@@ -187,7 +187,7 @@ func UnmarshalString(raw ByteReader) (string, error) {
 		return "", err
 	}
 
-	strBytes := make([]byte, strLen, strLen)
+	strBytes := make([]byte, strLen)
 	bytesRead, err := io.ReadFull(raw, strBytes)
 	if err != nil {
 		return "", fmt.Errorf("string: unable to read declared string length (wanted %d bytes, read %d bytes): %w", strLen, bytesRead, err)
