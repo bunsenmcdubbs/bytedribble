@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"github.com/bunsenmcdubbs/bytedribble"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 )
@@ -26,8 +27,10 @@ func main() {
 	switch os.Args[1] {
 	case "run":
 		cmd = cmdRun
-	case "show":
-		cmd = cmdShow
+	case "show-torrent-meta":
+		cmd = cmdShowTorrentMeta
+	case "show-peers":
+		cmd = cmdShowPeers
 	default:
 		log.Fatalln("unrecognized command: " + os.Args[1])
 	}
@@ -35,8 +38,8 @@ func main() {
 	cmd(ctx, subArgs)
 }
 
-func cmdShow(_ context.Context, args []string) {
-	fs := flag.NewFlagSet("show", flag.ExitOnError)
+func cmdShowTorrentMeta(ctx context.Context, args []string) {
+	fs := flag.NewFlagSet("show-torrent-meta", flag.ExitOnError)
 	fs.Parse(args)
 	meta, err := loadMetainfo(fs)
 	if err != nil {
@@ -48,6 +51,26 @@ func cmdShow(_ context.Context, args []string) {
 	} else {
 		fmt.Println(string(jsonOutput))
 	}
+}
+
+func cmdShowPeers(ctx context.Context, args []string) {
+	fs := flag.NewFlagSet("show-peers", flag.ExitOnError)
+	fs.Parse(args)
+	meta, err := loadMetainfo(fs)
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	tc := bytedribble.NewTrackerClient(http.DefaultClient, meta, bytedribble.PeerInfo{PeerID: bytedribble.RandPeerID()}, bytedribble.FakeMetrics{TotalSize: meta.TotalSizeBytes})
+	peers, err := tc.RequestNewPeers(ctx)
+	if err != nil {
+		var trackerError *bytedribble.TrackerError
+		if errors.As(err, &trackerError) {
+			fmt.Println(trackerError.ParsedResponse)
+		}
+		log.Fatalln(err)
+	}
+	fmt.Println(peers)
 }
 
 func cmdRun(ctx context.Context, args []string) {
