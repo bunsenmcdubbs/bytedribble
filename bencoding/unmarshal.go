@@ -150,7 +150,7 @@ func UnmarshalDict(raw ByteReader) (map[string]any, error) {
 			return dict, nil
 		}
 		if err := raw.UnreadByte(); err != nil {
-			return nil, fmt.Errorf("dict: unable to parse key: %w", err)
+			return nil, fmt.Errorf("dict: parse key: %w", err)
 		}
 
 		key, err := UnmarshalString(raw)
@@ -159,7 +159,7 @@ func UnmarshalDict(raw ByteReader) (map[string]any, error) {
 		}
 		value, err := Unmarshal(raw)
 		if err != nil {
-			return nil, fmt.Errorf("dict: unable to parse value for %q: %w", key, err)
+			return nil, fmt.Errorf("dict: parse value for key %q: %w", key, err)
 		}
 		dict[key] = value
 	}
