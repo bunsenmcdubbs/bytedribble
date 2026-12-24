@@ -1,6 +1,6 @@
 module github.com/bunsenmcdubbs/bytedribble
 
-go 1.19
+go 1.27.5
 
 require (
 	github.com/stretchr/testify v1.8.1

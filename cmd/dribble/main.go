@@ -64,8 +64,7 @@ func cmdShowPeers(ctx context.Context, args []string) {
 	tc := bytedribble.NewTrackerClient(http.DefaultClient, meta, bytedribble.PeerInfo{PeerID: bytedribble.RandPeerID()}, bytedribble.FakeMetrics{TotalSize: meta.TotalSizeBytes})
 	peers, err := tc.RequestNewPeers(ctx)
 	if err != nil {
-		var trackerError *bytedribble.TrackerError
-		if errors.As(err, &trackerError) {
+		if trackerError, ok := errors.AsType[*bytedribble.TrackerError](err); ok {
 			fmt.Println(trackerError.ParsedResponse)
 		}
 		log.Fatalln(err)

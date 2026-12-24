@@ -9,7 +9,7 @@ import (
 func RetryWithExpBackoff(ctx context.Context, f func(context.Context) error, delay time.Duration, maxTries int) error {
 	t := time.NewTimer(0)
 	defer t.Stop()
-	for attemptNum := 0; attemptNum < maxTries; attemptNum++ {
+	for range maxTries {
 		if err := f(ctx); err == nil || errors.Is(err, context.Canceled) {
 			return err
 		}
