@@ -123,8 +123,22 @@ func (c *TrackerClient) createTrackerRequest(ctx context.Context, event Event) (
 	return http.NewRequestWithContext(ctx, http.MethodGet, c.target.TrackerURL.String()+"?"+query.Encode(), nil)
 }
 
-func (c *TrackerClient) sendTrackerRequest(req *http.Request) (time.Duration, []PeerInfo, error) {
-	rawResp, err := c.client.Do(req)
+func (c *TrackerClient) sendTrackerRequest(req *http.Request) (interval time.Duration, peers []PeerInfo, err error) {
+	var rawResp *http.Response
+	var resp map[string]any
+	defer func() {
+		var trackerError *TrackerError
+		if err != nil && !errors.As(err, &trackerError) {
+			err = &TrackerError{
+				Err:            err,
+				HTTPRequest:    req,
+				HTTPResponse:   rawResp,
+				ParsedResponse: resp,
+			}
+		}
+	}()
+
+	rawResp, err = c.client.Do(req)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -133,7 +147,7 @@ func (c *TrackerClient) sendTrackerRequest(req *http.Request) (time.Duration, []
 	}
 
 	defer rawResp.Body.Close()
-	resp, err := bencoding.UnmarshalDict(bufio.NewReader(rawResp.Body))
+	resp, err = bencoding.UnmarshalDict(bufio.NewReader(rawResp.Body))
 	if err != nil {
 		return 0, nil, fmt.Errorf("failed to parse tracker response: %w", err)
 	}
@@ -147,7 +161,6 @@ func (c *TrackerClient) sendTrackerRequest(req *http.Request) (time.Duration, []
 		return 0, nil, errors.New("missing interval")
 	}
 
-	var peers []PeerInfo
 	peerDicts, ok := resp["peers"].([]any)
 	if !ok {
 		return 0, nil, errors.New("missing peer list")
@@ -205,4 +218,18 @@ func (c *TrackerClient) Stopped(ctx context.Context) error {
 func (c *TrackerClient) Completed(ctx context.Context) error {
 	_, err := c.syncTracker(ctx, Completed)
 	return err
+}
+
+type TrackerError struct {
+	Err            error
+	HTTPRequest    *http.Request
+	HTTPResponse   *http.Response
+	ParsedResponse map[string]any
+}
+
+func (e *TrackerError) Error() string {
+	if e == nil {
+		return ""
+	}
+	return e.Err.Error()
 }
