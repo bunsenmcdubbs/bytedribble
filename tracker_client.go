@@ -149,11 +149,11 @@ func (c *TrackerClient) sendTrackerRequest(req *http.Request) (interval time.Dur
 	defer rawResp.Body.Close()
 	resp, err = bencoding.UnmarshalDict(bufio.NewReader(rawResp.Body))
 	if err != nil {
-		return 0, nil, fmt.Errorf("failed to parse tracker response: %w", err)
+		return 0, nil, fmt.Errorf("parse tracker response: %w", err)
 	}
 
 	if failure, ok := resp["failure reason"]; ok {
-		return 0, nil, fmt.Errorf("tracker returned error: %s", failure.(string))
+		return 0, nil, fmt.Errorf("tracker rejected request: %s", failure.(string))
 	}
 
 	intervalSeconds, ok := resp["interval"].(int)

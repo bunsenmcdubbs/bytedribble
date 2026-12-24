@@ -69,7 +69,7 @@ func cmdShowPeers(ctx context.Context, args []string) {
 		}
 		log.Fatalln(err)
 	}
-	fmt.Println(peers)
+	fmt.Println("Peers:", peers)
 }
 
 func cmdRun(ctx context.Context, args []string) {
