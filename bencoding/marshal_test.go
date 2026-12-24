@@ -37,12 +37,12 @@ func TestMarshal(t *testing.T) {
 			want: []byte("i0e"),
 		},
 		{
-			name: "int list",
+			name: "[]int",
 			in:   []int{10, -34, 0, 3},
 			want: []byte("li10ei-34ei0ei3ee"),
 		},
 		{
-			name: "string list",
+			name: "[]string",
 			in:   []string{"hello", "world", "beeeepboooop"},
 			want: []byte("l5:hello5:world12:beeeepboooope"),
 		},
@@ -61,6 +61,19 @@ func TestMarshal(t *testing.T) {
 				"abc":   "alphabet",
 			},
 			want: []byte("d3:abc8:alphabet5:hello5:worlde"),
+		},
+		{
+			name: "[]map[string]mixed",
+			in: []any{
+				map[string]any{
+					"another": 123,
+					"test":    "value",
+				},
+				map[string]any{
+					"different": "map",
+				},
+			},
+			want: []byte("ld7:anotheri123e4:test5:valueed9:different3:mapee"),
 		},
 	}
 	for _, tt := range tests {

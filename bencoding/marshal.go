@@ -5,6 +5,7 @@ package bencoding
 
 import (
 	"bytes"
+	"fmt"
 	"reflect"
 	"sort"
 	"strconv"
@@ -26,10 +27,12 @@ func marshal(bs *bytes.Buffer, input any) {
 		marshalList(bs, in)
 	case []int:
 		marshalList(bs, in)
+	case []any:
+		marshalList(bs, in)
 	case map[string]any:
 		marshalDict(bs, in)
 	default:
-		panic("unable to marshal type: " + reflect.ValueOf(input).Type().Name())
+		panic(fmt.Sprintf("unable to marshal type: '%v'; value: %v", reflect.ValueOf(input).Type().Name(), input))
 	}
 }
 
@@ -57,13 +60,13 @@ func marshalInt(bs *bytes.Buffer, i int) {
 	bs.WriteString("e")
 }
 
-func MarshalList[T string | int](l []T) []byte {
+func MarshalList[T string | int | any](l []T) []byte {
 	bs := &bytes.Buffer{}
 	marshalList(bs, l)
 	return bs.Bytes()
 }
 
-func marshalList[T string | int](bs *bytes.Buffer, l []T) {
+func marshalList[T string | int | any](bs *bytes.Buffer, l []T) {
 	bs.WriteString("l")
 	for _, elem := range l {
 		marshal(bs, elem)
