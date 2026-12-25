@@ -6,10 +6,13 @@ linters:
     - sloglint
     - testifylint
     - gocritic
+    - exhaustive
   settings:
     sloglint:
       context: "scope"
       static-msg: true
+    exhaustive:
+      default-signifies-exhaustive: true
 
 issues:
   max-same-issues: 0

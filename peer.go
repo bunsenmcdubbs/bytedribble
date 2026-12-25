@@ -191,6 +191,7 @@ func (p *Peer) Run() error {
 			if p.peerHas.Empty() {
 				p.peerHas = payload // TODO validate
 			}
+		default:
 		}
 
 		if p.subscriber != nil {
