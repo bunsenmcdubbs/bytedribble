@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"golang.org/x/sync/errgroup"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"sync"
@@ -34,14 +34,14 @@ func (d *Downloader) Start(ctx context.Context) {
 			if errors.Is(err, context.Canceled) {
 				return
 			}
-			log.Println("Sync tracker error:", err)
+			slog.ErrorContext(ctx, "Sync tracker error", "error", err)
 		}
 	}()
 
 	peers, err := d.tc.RequestNewPeers(ctx) // TODO better peer list API
 	if err != nil {
-		log.Println("Failed to get new peers")
 		// TODO better error handling
+		slog.WarnContext(ctx, "Failed to get new peers", "error", err)
 	}
 
 	// TODO refactor this into a more legible, resilient, and correct form
@@ -60,7 +60,7 @@ func (d *Downloader) Start(ctx context.Context) {
 			BlockSize: DefaultBlockLength,
 			Hash:      hash,
 		}
-		log.Println("Pending piece", pending[uint32(idx)])
+		slog.DebugContext(ctx, "Pending piece", "pending", pending[uint32(idx)])
 	}
 
 	startNextPiece := func() *Piece {
@@ -81,9 +81,9 @@ func (d *Downloader) Start(ctx context.Context) {
 		delete(inProgress, p.Index)
 		complete[p.Index] = p
 		// TODO announce HAVE piece to all peers
-		log.Println("Finished piece", p)
+		slog.DebugContext(ctx, "Finished piece", "piece", p)
 		if len(pending) == 0 && len(inProgress) == 0 {
-			log.Println("Done with all pieces")
+			slog.InfoContext(ctx, "Done with all pieces")
 			doneOnce.Do(func() {
 				close(doneC)
 			})
@@ -105,7 +105,7 @@ func (d *Downloader) Start(ctx context.Context) {
 	workers := make(map[PeerID]*Worker)
 
 	for _, info := range peers {
-		log.Println("Attempting to connect to", info)
+		slog.DebugContext(ctx, "Attempting to connect", "peer", info)
 		if info.PeerID == d.self.PeerID {
 			continue
 		}
@@ -113,7 +113,7 @@ func (d *Downloader) Start(ctx context.Context) {
 			workersGroup.Go(func() (err error) {
 				defer func() {
 					if err != nil {
-						log.Printf("peer %s disconnected: %v", info.PeerID, err)
+						slog.DebugContext(ctx, "peer disconnected", "peer", info, "error", err)
 						err = nil
 						workersMu.Lock()
 						delete(workers, info.PeerID)
@@ -130,7 +130,7 @@ func (d *Downloader) Start(ctx context.Context) {
 				worker := NewWorker(peer)
 				worker.SetCallback(func(piece *Piece, err error) {
 					if err != nil {
-						log.Println("failed download:", err)
+						slog.Error("failed download", "error", err)
 						failPiece(piece)
 					} else {
 						completePiece(piece)
@@ -158,8 +158,8 @@ func (d *Downloader) Start(ctx context.Context) {
 		}(info)
 	}
 
-	log.Println("Workers finished! Error:", workersGroup.Wait())
-	log.Println("Notified tracker. Error: ", d.tc.Completed(ctx))
+	slog.InfoContext(ctx, "Workers finished!", "error", workersGroup.Wait())
+	slog.InfoContext(ctx, "Notified tracker", "error", d.tc.Completed(ctx))
 	// Lock forever! We are done now.
 	pieceMu.Lock()
 
@@ -167,24 +167,24 @@ func (d *Downloader) Start(ctx context.Context) {
 	// TODO default to torrent file name, not time-prefixed
 	f, err := os.Create(time.Now().Format(time.RFC3339) + d.target.Name)
 	if err != nil {
-		log.Println("Unable to create file", d.target.Name, err)
+		slog.WarnContext(ctx, "Unable to create file", "filename", d.target.Name, "error", err)
 		return
 	}
 	defer f.Close()
-	log.Println("Writing downloaded file to disk", f.Name())
+	slog.InfoContext(ctx, "Writing downloaded file to disk", "filename", f.Name())
 
 	for idx := range d.target.Hashes {
 		p, ok := complete[uint32(idx)]
 		if !ok {
-			log.Println("Missing piece", idx)
+			slog.WarnContext(ctx, "Missing piece", "index", idx)
 			return
 		}
 		if !p.Valid() {
-			log.Println("So-called 'completed' piece is invalid", p)
+			slog.WarnContext(ctx, "So-called 'completed' piece is invalid", "piece", p)
 			return
 		}
 		if _, err = f.Write(p.Payload()); err != nil {
-			log.Println("Failed to write piece to file", p, err)
+			slog.WarnContext(ctx, "Failed to write piece to file", "piece", p, "error", err)
 			return
 		}
 	}

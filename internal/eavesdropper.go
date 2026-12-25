@@ -1,7 +1,7 @@
 package internal
 
 import (
-	"log"
+	"log/slog"
 	"net"
 )
 
@@ -22,9 +22,9 @@ func NewEavesdropper(conn net.Conn) *Eavesdropper {
 func (e Eavesdropper) Read(buf []byte) (n int, err error) {
 	n, err = e.Conn.Read(buf)
 	if e.limit != -1 && n > e.limit {
-		log.Printf("Read raw bytes: %v [%d more bytes elided...]", buf[:e.limit], n-e.limit)
+		slog.Debug("Read raw bytes", "buffer", buf[:e.limit], "elided_bytes", n-e.limit)
 	} else {
-		log.Printf("Read raw bytes: %v\n", buf)
+		slog.Debug("Read raw bytes", "buffer", buf)
 	}
 	return n, err
 }
@@ -32,9 +32,9 @@ func (e Eavesdropper) Read(buf []byte) (n int, err error) {
 func (e Eavesdropper) Write(buf []byte) (n int, err error) {
 	n, err = e.Conn.Write(buf)
 	if e.limit != -1 && n > e.limit {
-		log.Printf("Wrote raw bytes: %v [%d more bytes elided...]", buf[:e.limit], n-e.limit)
+		slog.Debug("Wrote raw bytes", "buffer", buf[:e.limit], "elided_bytes", n-e.limit)
 	} else {
-		log.Printf("Wrote raw bytes: %v\n", buf)
+		slog.Debug("Read raw bytes", "buffer", buf)
 	}
 	return n, err
 }

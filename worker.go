@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/bunsenmcdubbs/bytedribble/internal"
-	"log"
+	"log/slog"
 	"sync"
 )
 
@@ -60,7 +60,7 @@ func (w *Worker) Run(ctx context.Context) error {
 					BeginOffset: binary.BigEndian.Uint32(msg.Payload[4:8]),
 					Length:      uint32(len(msg.Payload) - 8),
 				}
-				log.Println("Received a block from peer", block)
+				slog.InfoContext(ctx, "Received a block from peer", "block", block)
 				w.receiveBlock(block, msg.Payload[8:])
 				select {
 				case w.sendNextRequest <- struct{}{}:
@@ -72,7 +72,7 @@ func (w *Worker) Run(ctx context.Context) error {
 }
 
 func (w *Worker) RequestPiece(p *Piece) {
-	log.Println("Worker requesting next piece", p.String())
+	slog.DebugContext(context.TODO(), "Worker requesting next piece", "piece", p)
 	w.mu.Lock()
 	w.inProgress[p.Index] = p
 	w.mu.Unlock()
@@ -116,7 +116,7 @@ func (w *Worker) requesterLoop(ctx context.Context) {
 }
 
 func (w *Worker) requestBlock(ctx context.Context, b Block) error {
-	log.Println("Requesting block", b)
+	slog.DebugContext(ctx, "Requesting block", "block", b)
 	if err := w.peer.Interested(); err != nil {
 		return err
 	}
@@ -137,7 +137,7 @@ func (w *Worker) receiveBlock(block Block, payload []byte) {
 	piece, exists := w.inProgress[block.PieceIndex]
 	w.mu.Unlock()
 	if !exists {
-		log.Println("received block for a piece that wasn't requested", block.PieceIndex)
+		slog.ErrorContext(context.TODO(), "received block for a piece that wasn't requested", "block_index", block.PieceIndex)
 		return
 	}
 	piece.AddBlockPayload(block, payload)
