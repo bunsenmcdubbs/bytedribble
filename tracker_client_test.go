@@ -2,9 +2,10 @@ package bytedribble
 
 import (
 	"fmt"
-	"github.com/stretchr/testify/assert"
 	"net"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func Test_parsePeers(t *testing.T) {

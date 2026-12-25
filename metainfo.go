@@ -6,9 +6,10 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"github.com/bunsenmcdubbs/bytedribble/bencoding"
 	"io"
 	"net/url"
+
+	"github.com/bunsenmcdubbs/bytedribble/bencoding"
 )
 
 type Sha1Hash [sha1.Size]byte

@@ -5,13 +5,14 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"github.com/bunsenmcdubbs/bytedribble/internal"
 	"io"
 	"log"
 	"net"
 	"os"
 	"sync"
 	"time"
+
+	"github.com/bunsenmcdubbs/bytedribble/internal"
 )
 
 type PeerInfo struct {

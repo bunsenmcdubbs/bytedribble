@@ -7,11 +7,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/bunsenmcdubbs/bytedribble"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+
+	"github.com/bunsenmcdubbs/bytedribble"
 )
 
 func main() {

@@ -6,13 +6,14 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"github.com/bunsenmcdubbs/bytedribble/bencoding"
 	"net"
 	"net/http"
 	"net/url"
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/bunsenmcdubbs/bytedribble/bencoding"
 )
 
 type TorrentMetrics interface {

@@ -5,9 +5,10 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"github.com/bunsenmcdubbs/bytedribble/internal"
 	"log/slog"
 	"sync"
+
+	"github.com/bunsenmcdubbs/bytedribble/internal"
 )
 
 type Worker struct {

@@ -14,6 +14,10 @@ linters:
     exhaustive:
       default-signifies-exhaustive: true
 
+formatters:
+  enable:
+    - goimports
+
 issues:
   max-same-issues: 0
   fix: true
