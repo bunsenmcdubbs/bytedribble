@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bunsenmcdubbs/bytedribble/internal"
+	"github.com/bunsenmcdubbs/bytedribble/o11y"
 )
 
 type PeerInfo struct {
@@ -70,7 +70,7 @@ func (p *Peer) Initialize(ctx context.Context) (err error) {
 		Port: p.info.Port,
 	}).String())
 
-	p.conn = internal.NewEavesdropper(p.conn)
+	p.conn = o11y.NewEavesdropper(p.conn)
 
 	if err != nil {
 		return err

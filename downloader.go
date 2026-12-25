@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/bunsenmcdubbs/bytedribble/o11y"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -21,7 +22,7 @@ type Downloader struct {
 
 func NewDownloader(target Metainfo, self PeerInfo) *Downloader {
 	d := &Downloader{
-		tc:     NewTrackerClient(http.DefaultClient, target, self, FakeMetrics{TotalSize: target.TotalSizeBytes}),
+		tc:     NewTrackerClient(&http.Client{Transport: &o11y.LoggedRoundTripper{}}, target, self, FakeMetrics{TotalSize: target.TotalSizeBytes}),
 		target: target,
 		self:   self,
 	}

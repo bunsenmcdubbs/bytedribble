@@ -13,6 +13,7 @@ import (
 	"os/signal"
 
 	"github.com/bunsenmcdubbs/bytedribble"
+	"github.com/bunsenmcdubbs/bytedribble/o11y"
 )
 
 func main() {
@@ -74,7 +75,7 @@ func cmdShowPeers(ctx context.Context, args []string) error {
 		return err
 	}
 
-	tc := bytedribble.NewTrackerClient(http.DefaultClient, meta, bytedribble.PeerInfo{PeerID: bytedribble.RandPeerID()}, bytedribble.FakeMetrics{TotalSize: meta.TotalSizeBytes})
+	tc := bytedribble.NewTrackerClient(&http.Client{Transport: &o11y.LoggedRoundTripper{}}, meta, bytedribble.PeerInfo{PeerID: bytedribble.RandPeerID()}, bytedribble.FakeMetrics{TotalSize: meta.TotalSizeBytes})
 	peers, err := tc.RequestNewPeers(ctx)
 	if err != nil {
 		if trackerError, ok := errors.AsType[*bytedribble.TrackerError](err); ok {
