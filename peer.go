@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net"
 	"os"
 	"sync"
@@ -22,6 +22,8 @@ type PeerInfo struct {
 }
 
 type Peer struct {
+	log *slog.Logger
+
 	self     PeerID
 	infohash []byte
 	info     PeerInfo
@@ -42,6 +44,7 @@ type Peer struct {
 
 func NewPeer(info PeerInfo, self PeerID, infohash []byte, numPieces int) *Peer {
 	return &Peer{
+		log:        slog.With("peer", fmt.Sprintf("%s:%d", info.IP, info.Port), "infohash", infohash),
 		self:       self,
 		infohash:   infohash,
 		info:       info,
@@ -157,7 +160,7 @@ func (p *Peer) Run() error {
 		default:
 		}
 
-		log.Println("Waiting for next message from remote")
+		p.log.Debug("Waiting for next message from remote")
 		header := make([]byte, 5)
 		_, err := io.ReadFull(p.conn, header)
 		if errors.Is(err, os.ErrDeadlineExceeded) {
@@ -215,9 +218,9 @@ func (p *Peer) keepAliveLoop() {
 		case <-p.stopC:
 			return
 		case <-ticker.C:
-			log.Println("sending keepalive")
+			p.log.Debug("sending keepalive")
 			if err := p.KeepAlive(); err != nil {
-				log.Println("failed to send keepalive:", err)
+				p.log.Error("failed to send keepalive", "error", err)
 			}
 		}
 	}
@@ -235,18 +238,18 @@ func (p *Peer) Close() {
 }
 
 func (p *Peer) Choke() error {
-	log.Println("Sending Choke")
+	p.log.Debug("Sending Choke")
 	_, err := p.conn.Write([]byte{0, 0, 0, 1, byte(ChokeMessage)})
 	return err
 }
 func (p *Peer) Unchoke() error {
-	log.Println("Sending Unchoke")
+	p.log.Debug("Sending Unchoke")
 	_, err := p.conn.Write([]byte{0, 0, 0, 1, byte(UnchokeMessage)})
 	return err
 }
 
 func (p *Peer) Interested() error {
-	log.Println("Sending Interested")
+	p.log.Debug("Sending Interested")
 	p.interestedMu.Lock()
 	defer p.interestedMu.Unlock()
 	if p.interested {
@@ -260,7 +263,7 @@ func (p *Peer) Interested() error {
 }
 
 func (p *Peer) NotInterested() error {
-	log.Println("Sending NotInterested")
+	p.log.Debug("Sending NotInterested")
 	p.interestedMu.Lock()
 	defer p.interestedMu.Unlock()
 	if !p.interested {
@@ -274,7 +277,7 @@ func (p *Peer) NotInterested() error {
 }
 
 func (p *Peer) Have(pieceIdx uint32) error {
-	log.Printf("Sending Have. Piece %d", pieceIdx)
+	p.log.Debug("Sending Have", "piece_index", pieceIdx)
 	bs := []byte{0, 0, 0, 5, byte(HaveMessage)}
 	binary.BigEndian.AppendUint32(bs, pieceIdx)
 	_, err := p.conn.Write(bs)
@@ -282,13 +285,13 @@ func (p *Peer) Have(pieceIdx uint32) error {
 }
 
 func (p *Peer) Request(params Block) error {
-	log.Println("Sending Request")
+	p.log.Debug("Sending Request")
 	_, err := p.conn.Write(params.requestMessage())
 	return err
 }
 
 func (p *Peer) Cancel(param Block) error {
-	log.Println("Sending Cancel")
+	p.log.Debug("Sending Cancel")
 	_, err := p.conn.Write(param.cancelMessage())
 	return err
 }
