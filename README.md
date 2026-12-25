@@ -26,3 +26,7 @@ UDP-only, meaning that trackers exclusively supporting HTTP trackers are obsolet
 In addition to unit tests, I use a "lab" of docker containers to test end-to-end functionality by running a simple
 [tracker](https://github.com/webtorrent/bittorrent-tracker) and other (functional) BitTorrent client/peers 
 (Transmission).
+
+## Contributing
+
+I'm using [mise](https://github.com/jdx/mise) (see [mise.toml](./mise.toml)) to manage dev tools and dependences as well as `mise lint`.
