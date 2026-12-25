@@ -77,7 +77,7 @@ func Test_parsePeers(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got, gotErr := parsePeers(tt.arg)
 			tt.wantErr(t, gotErr, fmt.Sprintf("parsePeers(%v)", tt.arg))
-			assert.Equal(t, tt.want, got, fmt.Sprintf("parsePeers(%v)", tt.arg))
+			assert.Equal(t, tt.want, got, "parsePeers(%v)", tt.arg)
 		})
 	}
 }

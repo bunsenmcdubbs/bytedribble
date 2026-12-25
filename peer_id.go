@@ -10,7 +10,7 @@ const peerIDLen = 20
 type PeerID [peerIDLen]byte
 
 func PeerIDFromString(s string) PeerID {
-	p := *new(PeerID)
+	p := PeerID{}
 	copy(p[:], s)
 	return p
 }

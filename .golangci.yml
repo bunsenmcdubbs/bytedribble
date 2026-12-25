@@ -1,3 +1,16 @@
 version: "2"
+
 linters:
   default: standard
+  enable:
+    - sloglint
+    - testifylint
+    - gocritic
+  settings:
+    sloglint:
+      context: "scope"
+      static-msg: true
+
+issues:
+  max-same-issues: 0
+  fix: true

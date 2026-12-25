@@ -2,6 +2,7 @@ package bytedribble
 
 import (
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"os"
 	"testing"
 )
@@ -13,9 +14,9 @@ func TestParseMetainfo_Ubuntu(t *testing.T) {
 	}
 
 	meta, err := ParseMetainfo(f)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	assert.Equal(t, "https://torrent.ubuntu.com/announce", meta.TrackerURL.String())
 	assert.Equal(t, "ubuntu-22.04.1-live-server-amd64.iso", meta.Name)
-	assert.Equal(t, 5627, len(meta.Hashes))
+	assert.Len(t, meta.Hashes, 5627)
 	assert.Equal(t, 1474873344, meta.TotalSizeBytes)
 }

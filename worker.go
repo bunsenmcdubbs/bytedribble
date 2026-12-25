@@ -53,8 +53,7 @@ func (w *Worker) Run(ctx context.Context) error {
 		case err := <-errCh:
 			return err
 		case msg := <-messageCh:
-			switch msg.Type {
-			case PieceMessage:
+			if msg.Type == PieceMessage {
 				block := Block{
 					PieceIndex:  binary.BigEndian.Uint32(msg.Payload[:4]),
 					BeginOffset: binary.BigEndian.Uint32(msg.Payload[4:8]),

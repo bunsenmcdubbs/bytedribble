@@ -130,7 +130,7 @@ func (d *Downloader) Start(ctx context.Context) {
 				worker := NewWorker(peer)
 				worker.SetCallback(func(piece *Piece, err error) {
 					if err != nil {
-						slog.Error("failed download", "error", err)
+						slog.ErrorContext(ctx, "failed download", "error", err)
 						failPiece(piece)
 					} else {
 						completePiece(piece)
