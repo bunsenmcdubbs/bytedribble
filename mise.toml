@@ -2,8 +2,16 @@
 go = "1.27.5"
 golangci-lint = "v2.16.0"
 
+[tasks.format]
+run = "golangci-lint fmt"
+
 [tasks.lint]
 run = "golangci-lint run"
+depends = ["format"]
+
+[tasks.build]
+run = "go build ./..."
 
 [tasks.test]
 run = "go test ./..."
+depends = ["lint", "build"]
