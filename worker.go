@@ -140,7 +140,10 @@ func (w *Worker) receiveBlock(block Block, payload []byte) {
 		slog.ErrorContext(context.TODO(), "received block for a piece that wasn't requested", "block_index", block.PieceIndex)
 		return
 	}
-	piece.AddBlockPayload(block, payload)
+	if err := piece.AddBlockPayload(block, payload); err != nil {
+		// TODO handle this error for real
+		slog.Error("failed to store block", "block", block, "error", err)
+	}
 	if len(piece.MissingBlocks()) == 0 {
 		w.mu.Lock()
 		delete(w.inProgress, block.PieceIndex)

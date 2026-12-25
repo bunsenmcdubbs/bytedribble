@@ -2,6 +2,7 @@ package bytedribble
 
 import (
 	"crypto/sha1"
+	"errors"
 	"fmt"
 )
 
@@ -48,13 +49,13 @@ func (p *Piece) MissingBlocks() []Block {
 	return missing
 }
 
-func (p *Piece) AddBlockPayload(block Block, payload []byte) {
+func (p *Piece) AddBlockPayload(block Block, payload []byte) error {
 	idx := int(block.BeginOffset / p.BlockSize)
 	if block != p.block(idx) {
-		panic("alien block")
+		return errors.New("unrecognized block")
 	}
 	if len(payload) != int(block.Length) {
-		panic("mismatched block length")
+		return errors.New("mismatched block length and payload size")
 	}
 	if p.blocks == nil {
 		p.blocks = make([][]byte, p.NumBlocks())
@@ -65,6 +66,7 @@ func (p *Piece) AddBlockPayload(block Block, payload []byte) {
 
 	copy(p.payload[block.BeginOffset:block.BeginOffset+block.Length], payload)
 	p.blocks[idx] = p.payload[block.BeginOffset : block.BeginOffset+block.Length : block.BeginOffset+block.Length]
+	return nil
 }
 
 func (p *Piece) Valid() bool {
