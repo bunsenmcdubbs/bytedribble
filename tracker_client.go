@@ -146,7 +146,7 @@ func (c *TrackerClient) sendTrackerRequest(req *http.Request) (interval time.Dur
 		return 0, nil, fmt.Errorf("tracker responded with unexpected HTTP error code: %d", rawResp.StatusCode)
 	}
 
-	defer rawResp.Body.Close()
+	defer func() { _ = rawResp.Body.Close() }()
 	resp, err = bencoding.UnmarshalDict(bufio.NewReader(rawResp.Body))
 	if err != nil {
 		return 0, nil, fmt.Errorf("parse tracker response: %w", err)

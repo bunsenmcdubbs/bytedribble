@@ -57,10 +57,10 @@ func (p *Piece) AddBlockPayload(block Block, payload []byte) {
 		panic("mismatched block length")
 	}
 	if p.blocks == nil {
-		p.blocks = make([][]byte, p.NumBlocks(), p.NumBlocks())
+		p.blocks = make([][]byte, p.NumBlocks())
 	}
 	if p.payload == nil {
-		p.payload = make([]byte, p.Size, p.Size)
+		p.payload = make([]byte, p.Size)
 	}
 
 	copy(p.payload[block.BeginOffset:block.BeginOffset+block.Length], payload)

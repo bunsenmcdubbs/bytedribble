@@ -45,7 +45,7 @@ func main() {
 
 func cmdShowTorrentMeta(ctx context.Context, args []string) {
 	fs := flag.NewFlagSet("show-torrent-meta", flag.ExitOnError)
-	fs.Parse(args)
+	_ = fs.Parse(args)
 	meta := loadMetainfo(fs)
 
 	if jsonOutput, err := json.MarshalIndent(meta, "", "  "); err != nil {
@@ -57,7 +57,7 @@ func cmdShowTorrentMeta(ctx context.Context, args []string) {
 
 func cmdShowPeers(ctx context.Context, args []string) {
 	fs := flag.NewFlagSet("show-peers", flag.ExitOnError)
-	fs.Parse(args)
+	_ = fs.Parse(args)
 	meta := loadMetainfo(fs)
 
 	tc := bytedribble.NewTrackerClient(http.DefaultClient, meta, bytedribble.PeerInfo{PeerID: bytedribble.RandPeerID()}, bytedribble.FakeMetrics{TotalSize: meta.TotalSizeBytes})
@@ -75,7 +75,7 @@ func cmdShowPeers(ctx context.Context, args []string) {
 func cmdRun(ctx context.Context, args []string) {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
 	showSummary := fs.Bool("summary", true, "Show human-readable summary of torrent metadata")
-	fs.Parse(args)
+	_ = fs.Parse(args)
 	meta := loadMetainfo(fs)
 
 	if *showSummary {
@@ -103,7 +103,7 @@ func loadMetainfo(fs *flag.FlagSet) bytedribble.Metainfo {
 		slog.Error("open metainfo file", "path", metainfoPath, "error", err)
 		os.Exit(3)
 	}
-	defer metainfoFile.Close()
+	defer func() { _ = metainfoFile.Close() }()
 
 	meta, err := bytedribble.ParseMetainfo(metainfoFile)
 	if err != nil {

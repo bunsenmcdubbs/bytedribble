@@ -78,7 +78,7 @@ func (p *Peer) Initialize(ctx context.Context) (err error) {
 		return err
 	}
 
-	resp := make([]byte, len(msg), len(msg))
+	resp := make([]byte, len(msg))
 	_, err = io.ReadFull(p.conn, resp)
 	if err != nil {
 		return err
@@ -95,7 +95,7 @@ func (p *Peer) Initialize(ctx context.Context) (err error) {
 		return err
 	}
 
-	resp = make([]byte, peerIDLen, peerIDLen)
+	resp = make([]byte, peerIDLen)
 	_, err = io.ReadFull(p.conn, resp)
 	if err != nil {
 		return err
@@ -146,7 +146,7 @@ func (p *Peer) Run() error {
 		<-p.stopC
 		_ = p.conn.SetDeadline(time.Now())
 	}()
-	defer p.conn.Close()
+	defer func() { _ = p.conn.Close() }()
 	defer p.Close()
 
 	for {
@@ -165,7 +165,7 @@ func (p *Peer) Run() error {
 
 		messageType := MessageType(header[4])
 
-		payload := make([]byte, binary.BigEndian.Uint32(header[:4])-1, binary.BigEndian.Uint32(header[:4])-1)
+		payload := make([]byte, binary.BigEndian.Uint32(header[:4])-1)
 		_, err = io.ReadFull(p.conn, payload)
 		if err != nil {
 			return fmt.Errorf("unable to read message: %w", err)

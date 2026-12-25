@@ -147,7 +147,11 @@ func (d *Downloader) Start(ctx context.Context) {
 					return fmt.Errorf("unable to initialize connection: %w", err)
 				}
 
-				go worker.Run(ctx)
+				go func() {
+					if err := worker.Run(ctx); err != nil {
+						slog.ErrorContext(ctx, "worker run failed", "error", err)
+					}
+				}()
 				next := startNextPiece()
 				if next != nil {
 					worker.RequestPiece(next)
@@ -170,7 +174,7 @@ func (d *Downloader) Start(ctx context.Context) {
 		slog.WarnContext(ctx, "Unable to create file", "filename", d.target.Name, "error", err)
 		return
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	slog.InfoContext(ctx, "Writing downloaded file to disk", "filename", f.Name())
 
 	for idx := range d.target.Hashes {
