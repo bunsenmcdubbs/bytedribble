@@ -20,6 +20,7 @@ func main() {
 	var err error
 	defer func() {
 		if err != nil {
+			slog.Error("failed", "error", err)
 			os.Exit(1)
 		}
 	}()
